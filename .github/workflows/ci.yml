@@ -10,6 +10,7 @@ permissions:
 jobs:
   casks:
     runs-on: macos-latest
+    timeout-minutes: 15
     outputs:
       names: ${{ steps.list.outputs.names }}
     steps:
@@ -21,6 +22,7 @@ jobs:
   install:
     needs: casks
     runs-on: macos-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -33,6 +35,8 @@ jobs:
           app="$(find /Applications -maxdepth 1 -iname "${{ matrix.name }}.app")"
           codesign --verify --deep --strict "$app"
           spctl --assess --type execute --verbose=4 "$app"
+          # A person now clicks Open in "downloaded from the Internet". Nobody is here to do that.
+          xattr -dr com.apple.quarantine "$app"
           open "$app"
           sleep 8
           pgrep -f "$app/Contents/MacOS/"
