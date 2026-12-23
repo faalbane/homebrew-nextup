@@ -1,6 +1,6 @@
 cask "meetingreminder" do
-  version "1.0.0"
-  sha256 "0907fa59d8e4cf1c3636bc13374a9344368071202c149277b05467a5cdb41aae"
+  version "1.0.1"
+  sha256 "960fe3a31557107d1ce2a9e68079ee48164426b6ef847449cee8eb4a6a0c6180"
 
   url "https://github.com/faalbane/meetingreminder/releases/download/v#{version}/MeetingReminder.dmg"
   name "MeetingReminder"
