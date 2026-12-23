@@ -5,7 +5,7 @@ cask "meetingreminder" do
   url "https://github.com/faalbane/meetingreminder/releases/download/v#{version}/MeetingReminder.dmg"
   name "MeetingReminder"
   desc "Countdown to the next meeting that opens the call in one click"
-  homepage "https://nextuptechnologies.co/mac#meetingreminder"
+  homepage "https://github.com/faalbane/meetingreminder"
 
   livecheck do
     url :url
