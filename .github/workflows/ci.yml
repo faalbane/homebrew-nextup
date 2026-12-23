@@ -1,4 +1,4 @@
-# Installs every app the way a new user would, on a Mac that has never seen it.
+# Installs every app the way a new user would, on Macs that have never seen it.
 name: ci
 on:
   push:
@@ -12,21 +12,32 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 15
     outputs:
-      names: ${{ steps.list.outputs.names }}
+      installs: ${{ steps.list.outputs.installs }}
     steps:
       - uses: Homebrew/actions/setup-homebrew@main
       - run: brew style faalbane/nextup
       - run: brew audit --cask --online --tap faalbane/nextup
-      - id: list
-        run: echo "names=$(basename -s .rb "$(brew --repository faalbane/nextup)"/Casks/*.rb | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+      - name: Which app can run on which Mac
+        id: list
+        run: |
+          for cask in "$(brew --repository faalbane/nextup)"/Casks/*.rb
+          do
+            for runner in macos-latest macos-15 macos-15-intel
+            do
+              if [[ "$runner" == macos-15* ]] && grep -q 'macos: :tahoe' "$cask"; then continue; fi
+              if [[ "$runner" == *intel ]] && grep -q 'arch: :arm64' "$cask"; then continue; fi
+              jq -nc '{name: $ARGS.positional[0], runner: $ARGS.positional[1]}' --args "$(basename -s .rb "$cask")" "$runner"
+            done
+          done | jq -sc '"installs=\(.)"' -r | tee -a "$GITHUB_OUTPUT"
   install:
     needs: casks
-    runs-on: macos-latest
+    name: ${{ matrix.name }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        name: ${{ fromJSON(needs.casks.outputs.names) }}
+        include: ${{ fromJSON(needs.casks.outputs.installs) }}
     steps:
       - uses: Homebrew/actions/setup-homebrew@main
       - run: brew install --cask "faalbane/nextup/${{ matrix.name }}"
@@ -38,6 +49,13 @@ jobs:
           # A person now clicks Open in "downloaded from the Internet". Nobody is here to do that.
           xattr -dr com.apple.quarantine "$app"
           open "$app"
-          sleep 8
+          sleep 15
+          screencapture -x "$RUNNER_TEMP/first-start.png" || true
           pgrep -f "$app/Contents/MacOS/"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.name }}-${{ matrix.runner }}
+          path: ${{ runner.temp }}/first-start.png
+          if-no-files-found: ignore
       - run: brew uninstall --cask --zap "faalbane/nextup/${{ matrix.name }}"

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # Points a cask at the newest GitHub release of its app: ./bump.sh quicknote
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
