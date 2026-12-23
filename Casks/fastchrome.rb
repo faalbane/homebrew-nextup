@@ -1,6 +1,6 @@
 cask "fastchrome" do
-  version "0.6.1"
-  sha256 "ca1cb15eb3e59d8349e74d7605324d37faa7613072a81b224b94dee2f5f5e7d8"
+  version "0.6.2"
+  sha256 "08d2b042d8fa2dffba97aefe0070a2b607a0c86ba6a19883778d2f8e9c8633bf"
 
   url "https://github.com/faalbane/fastchrome/releases/download/v#{version}/FastChrome-arm64.dmg"
   name "FastChrome"
