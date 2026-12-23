@@ -1,0 +1,39 @@
+# Installs every app the way a new user would, on a Mac that has never seen it.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  casks:
+    runs-on: macos-latest
+    outputs:
+      names: ${{ steps.list.outputs.names }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - run: brew style faalbane/nextup
+      - run: brew audit --cask --online --tap faalbane/nextup
+      - id: list
+        run: echo "names=$(basename -s .rb "$(brew --repository faalbane/nextup)"/Casks/*.rb | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+  install:
+    needs: casks
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJSON(needs.casks.outputs.names) }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - run: brew install --cask "faalbane/nextup/${{ matrix.name }}"
+      - name: Gatekeeper accepts it, and it starts
+        run: |
+          app="$(find /Applications -maxdepth 1 -iname "${{ matrix.name }}.app")"
+          codesign --verify --deep --strict "$app"
+          spctl --assess --type execute --verbose=4 "$app"
+          open "$app"
+          sleep 8
+          pgrep -f "$app/Contents/MacOS/"
+      - run: brew uninstall --cask --zap "faalbane/nextup/${{ matrix.name }}"
