@@ -11,6 +11,7 @@ brew install --cask faalbane/nextup/fastchrome
 | --- | --- | --- |
 | [`fastchrome`](https://github.com/faalbane/fastchrome) | Chromium that puts unused tabs to sleep | macOS 13, Apple silicon |
 | [`meetingreminder`](https://github.com/faalbane/meetingreminder) | Counts down to your next call and opens it | macOS 14 |
+| [`quickquota`](https://github.com/faalbane/quickquota) | How much of your AI coding limits is left | macOS 14 |
 
 Update with `brew upgrade`. Remove an app and its settings and data with `brew uninstall --zap <name>`.
 
